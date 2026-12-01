@@ -88,6 +88,7 @@ Type rules: 1.25 line-height for UI and 1.15 for numbers ≥22px. Every money an
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 6px rgba(0,0,0,0.55); }
 ```
 **Depth layers:** 0 aurora felt (never holds text). 1 `.glass` table panel. 2 `.glass-strong` control dock. 3 `.glass-overlay` banner and toast. `.glass-lite` is used for the header and footer. `.glass-inset` is used for hands and badges inside the panel and dock.
+**Glows** (active hand, win, blackjack) go on an `::after` with `inset: 0; border-radius: inherit; pointer-events: none` that carries the glow `box-shadow`, so Kai can animate its `opacity` only.
 **Blur budget:** at most 4 blurred surfaces on screen: table panel, dock, result banner, toast. Nothing else gets `backdrop-filter`. Never animate blur, box-shadow or background. Animate only `transform`/`opacity`.
 
 ## 3. Contrast (checked against worst-case background L=0.135, text over sheen top)
