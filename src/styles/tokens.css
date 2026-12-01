@@ -60,3 +60,31 @@
   --radius-control: var(--radius-control);
   --font-ui: var(--font-ui);
 }
+
+/* §8 Medium + Compact height tiers (Lumi), with Ace's card-legibility override:
+   cards never go below 88x123 (Medium, >=1025 wide) or 80x112 (Compact), and every overlapped
+   card keeps a 44px visible strip (overlap = 44px - card width). The height Lumi saved by
+   shrinking cards is made up in padding, gaps, the banner slot and the footer (index.css §8).
+   Order matters: keep after the width breakpoints. */
+@media (min-width: 640px) and (max-height: 1000px) {
+  :root {
+    --shell-pad-y: 12px; --stack-gap: 16px; --header-h: 60px;
+    --chip-size: 48px; --btn-h: 44px;
+    /* Zone heights follow the card height, so they stay correct in every tier */
+    --dealer-min-h: calc(var(--card-h) + 55px);   /* label 15 + gap 6 + card + gap 6 + badge 28 */
+    --player-min-h: calc(var(--card-h) + 122px);  /* label 15 + 6 + row pad 6 + hand chrome 95 (worst case: 5-chip stack) */
+    --banner-slot-h: 52px;
+  }
+}
+@media (min-width: 1025px) and (max-height: 1000px) {
+  :root { --card-w: 88px; --card-h: 123px; --card-overlap: -44px; }   /* Ace: strip 44 (Lumi had -53) */
+}
+@media (min-width: 640px) and (max-height: 860px) {
+  :root {
+    --card-w: 80px; --card-h: 112px; --card-overlap: -36px;          /* Ace: 80x112 floor, strip 44 (Lumi had 72x100) */
+    --shell-pad-y: 6px; --stack-gap: 8px; --header-h: 48px;
+    --dealer-min-h: calc(var(--card-h) + 48px);   /* badge row tightened: gaps 4 + 4 instead of 6 + 6, label 12 + badge 28 */
+    --player-min-h: calc(var(--card-h) + 112px);  /* label 12 + 4 + row pad 4 + hand chrome 92 */
+    --banner-slot-h: 48px;
+  }
+}
