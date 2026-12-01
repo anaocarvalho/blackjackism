@@ -1,0 +1,24 @@
+/* Motion tokens: Kai's micro-interactions.md §1, pasted as-is. Mirrored in src/components/ui/motion.js. */
+:root {
+  --speed: 1;
+  --dur-press:    calc(120ms * var(--speed));
+  --dur-fast:     calc(180ms * var(--speed));
+  --dur-card:     calc(320ms * var(--speed));
+  --dur-flip:     calc(450ms * var(--speed));
+  --dur-result:   calc(600ms * var(--speed));
+  --stagger-deal: calc(180ms * var(--speed));
+  --dealer-pause: calc(450ms * var(--speed));
+  --dur-toast:    5000ms;
+  --ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out:  cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lift-chip: -6px;  --shake-dist: 4px;  --dim-bust: 0.55;  --dim-inactive: 0.6;
+}
+:root[data-fast-play="true"] { --speed: 0.5; }
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 0ms; --dur-fast: 120ms; --dur-card: 150ms; --dur-flip: 150ms;
+    --dur-result: 150ms; --stagger-deal: 60ms; --dealer-pause: 250ms;
+    --ease-spring: var(--ease-out); --lift-chip: 0px; --shake-dist: 0px;
+  }
+}

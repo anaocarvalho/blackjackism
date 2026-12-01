@@ -1,0 +1,62 @@
+/* Design tokens: Lumi's ui-style-guide.md §1, pasted as-is. Components use these only. */
+:root {
+  /* Felt + aurora (layer 0). Worst-case pixel behind any glass is relative luminance <= 0.135 (~#0f7464). */
+  --felt-center: #0d4a37; --felt-mid: #0b3d2e; --felt-edge: #06241b;
+  --aurora-teal: rgba(20,184,166,0.22); --aurora-emerald: rgba(16,185,129,0.18); --aurora-indigo: rgba(79,70,229,0.18);
+  /* Glass fills: dark-tinted glass, so white text stays legible */
+  --glass-1: rgba(10,26,24,0.28);
+  --glass-2: rgba(12,28,26,0.42);
+  --glass-3: rgba(10,22,22,0.62);
+  --glass-lite: rgba(10,26,24,0.55);
+  --glass-inset: rgba(8,20,18,0.30);
+  --glass-sheen: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 40%);
+  --glass-border: rgba(255,255,255,0.18); --glass-border-strong: rgba(255,255,255,0.28);
+  --glass-highlight: rgba(255,255,255,0.40);
+  --glass-blur: 20px; --glass-blur-strong: 24px; --glass-blur-overlay: 28px; --glass-saturate: 170%;
+  /* Opaque equivalents (fallbacks, reduced transparency) */
+  --solid-1: #0d2a24; --solid-2: #0a201b; --solid-3: #071815;
+  /* Shadows */
+  --shadow-soft: 0 8px 32px rgba(0,0,0,0.28); --shadow-overlay: 0 16px 48px rgba(0,0,0,0.45);
+  --shadow-card: 0 1px 1px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.35);
+  --shadow-chip: 0 2px 0 rgba(0,0,0,0.35), 0 6px 14px rgba(0,0,0,0.35);
+  /* Radii */
+  --radius-panel: 24px; --radius-overlay: 20px; --radius-control: 14px; --radius-card: 8px; --radius-card-sm: 6px; --radius-pill: 999px;
+  /* Text */
+  --text-primary: rgba(255,255,255,0.96); --text-secondary: rgba(255,255,255,0.76); --text-disabled: rgba(255,255,255,0.42);
+  /* Outcomes */
+  --win: #34d399; --win-text: #6ee7b7; --win-ink: #04241a;
+  --lose: #f87171; --lose-text: #fca5a5; --lose-ink: #1a0606;
+  --push: #fbbf24; --push-text: #fcd34d; --push-ink: #2a1a00;
+  --blackjack: #fde68a; --blackjack-ink: #2a1a00;
+  /* Accent */
+  --accent: #2dd4bf; --accent-hi: #5eead4; --accent-ink: #042f2e; --accent-glow: rgba(45,212,191,0.35);
+  --focus-ring: #ffffff;
+  /* Chips */
+  --chip-5: #ef4444; --chip-25: #22c55e; --chip-100: #111827; --chip-500: #8b5cf6;
+  --chip-stripe: #f8fafc; --chip-inlay: #f8fafc; --chip-ink: #111827;
+  /* Cards */
+  --card-face: #ffffff; --card-edge: rgba(0,0,0,0.12);
+  --card-back-1: #0f766e; --card-back-2: #0b3d2e; --card-w: 96px; --card-h: 134px; --card-overlap: -58px;
+  /* Type */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-base: 15px; --fs-md: 17px; --fs-lg: 22px; --fs-xl: 28px;
+  /* Space */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --chip-size: 56px; --btn-h: 52px; --gutter: 32px;
+}
+@media (max-width: 1024px) { :root { --card-w: 80px; --card-h: 112px; --card-overlap: -48px; --gutter: 24px; } }
+@media (max-width: 639px)  { :root { --card-w: 64px; --card-h: 90px; --card-overlap: -38px; --chip-size: 48px; --gutter: 16px; } }
+
+/* Tokens exposed to Tailwind utilities (Tailwind v4 @theme, decision 0001). */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-win: var(--win);
+  --color-lose: var(--lose);
+  --color-push: var(--push);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --radius-panel: var(--radius-panel);
+  --radius-control: var(--radius-control);
+  --font-ui: var(--font-ui);
+}
