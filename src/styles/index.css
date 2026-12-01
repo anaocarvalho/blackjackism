@@ -350,7 +350,8 @@
 
 /* Toast (IC-3 / VC-8): Kai's position, top centre (Ace's ruling) */
 .toast {
-  position: fixed; z-index: 50; left: 50%; top: calc(env(safe-area-inset-top) + 8px);
+  /* Anchored to the page top (over the header), not the viewport, so it never floats over cards when the page scrolls. */
+  position: absolute; z-index: 50; left: 50%; top: calc(env(safe-area-inset-top) + 8px);
   width: min(360px, calc(100vw - 24px)); border-radius: 16px; padding: 12px 16px;
   display: flex; gap: 12px; align-items: flex-start; transform: translateX(-50%);
   animation: bj-toast-in var(--dur-fast) var(--ease-out) both;
@@ -447,3 +448,14 @@
 
 /* Empty slots sit side by side (not fanned) */
 .fan > .card-slot-empty + .card-slot-empty { margin-left: 8px; }
+
+/* Phone: hands shrink to fit; result pill sits above the bet stack so two hands fit side by side. */
+@media (max-width: 639px) {
+  .hands-row > .hand { flex: 0 1 auto; min-width: 0; }
+  .hand-head { flex-direction: column; gap: 4px; }
+  .hand { padding: 10px 10px 8px; }
+}
+/* Very narrow phones: drop the shoe icon so the wordmark isn't truncated (number + offline dot stay). */
+@media (max-width: 400px) {
+  .shoe-pill svg { display: none; }
+}

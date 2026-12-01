@@ -83,7 +83,7 @@ export function useGame({ motion = DEFAULT_MOTION, announce = () => {} } = {}) {
   };
 
   // UI-only sequencing state (never stored, never persisted).
-  const [ui, setUi] = useState({ status: null, holdHole: false, slowDeal: false });
+  const [ui, setUi] = useState({ status: null, holdHole: false, slowDeal: false, dealSeq: false });
   const patchUi = (patch) => setUi((u) => ({ ...u, ...patch }));
   const [returning, setReturning] = useState(false); // "Welcome back" status until first chip
   const [freshReset, setFreshReset] = useState(false);
@@ -291,6 +291,7 @@ export function useGame({ motion = DEFAULT_MOTION, announce = () => {} } = {}) {
       setFreshReset(false);
       if (fromResult) dispatch({ type: 'NEXT_ROUND' });
       dispatch({ type: 'DEAL_START' });
+      patchUi({ dealSeq: true });
       const m0 = motionRef.current();
       await wait(m0.fast); // previous cards fade (MI-4 / MI-18)
       await initRef.current;
@@ -332,6 +333,7 @@ export function useGame({ motion = DEFAULT_MOTION, announce = () => {} } = {}) {
       }
       patchUi({ status: null, holdHole: false });
     } finally {
+      patchUi({ dealSeq: false });
       release();
     }
   };
@@ -483,7 +485,7 @@ export function useGame({ motion = DEFAULT_MOTION, announce = () => {} } = {}) {
   if (ui.status === 'shuffling') status = 'Shuffling the shoe…';
   else if (ui.status === 'peek') status = 'Dealer checks for blackjack…';
   else if (ui.status === 'dealer') status = 'Dealer plays…';
-  else if (phase === 'dealing') status = ui.slowDeal ? 'Dealing…' : '';
+  else if (phase === 'dealing' || ui.dealSeq) status = ui.slowDeal ? 'Dealing…' : '';
   else if (outOfChips && (phase === 'betting' || showResult)) status = 'Out of chips';
   else if (phase === 'betting') {
     if (bet > 0) status = `Bet ${formatMoney(bet)} · Deal when ready`;
