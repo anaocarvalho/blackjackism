@@ -42,6 +42,8 @@ Skills live in `.claude/skills/<name>/SKILL.md` and are preloaded into the agent
 ## Project rules (every agent)
 - Play money only. No payments, purchases, prizes or real-money wagering.
 - Netlify is the only hosting platform. Production deploys need QA sign-off and the user's explicit approval.
+  **Exception (user decision, 2026-12-01):** changes the user requests through the Agent Console
+  (`/agents/`) are pushed straight to `main` by the lead agent once `npm test` and `npm run build` pass.
 - No secrets in the repository.
 - Rules code stays plain JavaScript, separate from React and network code.
 - New dependencies need the architect's (Theo's) approval.

@@ -1,7 +1,7 @@
 # Approved dependencies
 
 Owner: Theo (solution architect). Anything not on this list needs Theo's approval
-before it goes into `package.json`. Last reviewed 2026-12-01.
+before it goes into `package.json`. Last reviewed 2026-12-01 (Agent Console added).
 
 Verified: this exact set was installed from the npm registry in a scratch folder on
 2026-12-01 (Node 22.23), `vite build` with React + Tailwind v4 succeeded
@@ -20,7 +20,18 @@ Verified: this exact set was installed from the npm registry in a scratch folder
 | `vitest` | `^5.1.0` | devDependency | MIT | Unit tests (rules, reducer, shoe) in Node | build plan |
 | `@playwright/test` | `^1.65.0` | devDependency | Apache-2.0 | Browser tests | build plan |
 
-That is the whole list: 2 runtime dependencies, 6 dev dependencies.
+That is the whole list for the game: 2 runtime dependencies, 6 dev dependencies.
+
+### Agent Console (server only, decision 0006)
+
+| Package | Range | Type | Licence | Why | Asked by |
+|---|---|---|---|---|---|
+| `@anthropic-ai/sdk` | `^1.16.0` | dependency | Apache-2.0 | Managed Agents calls (`client.beta.agents/environments/sessions.*`) from Netlify Functions. Typed streaming, pagination and retries are a lot to hand-roll, and the docs say to use the SDK rather than raw HTTP for streams. Latest release 1.16.0 (2026-12-01); the Managed Agents file-scope features need >= 0.88. **Import only under `netlify/`**; `tests/agents-console/boundaries.test.js` fails if `src/` imports it. Not in the browser bundle, so bundle size doesn't apply. | Ace (Agent Console) |
+| `@netlify/blobs` | `^11.1.12` | dependency | MIT | Stores agent/environment IDs, the session index and rate-limit counters without a database. Built into Netlify, with no account or keys to manage. Needs Node >= 22.12, which we already require. Import only under `netlify/`. | Ace (Agent Console) |
+
+Conditions: both are server-only and appear in `dependencies` so Netlify's function bundler finds them. Any upgrade
+past the major version needs Theo's review (both are fast-moving and pre-stable for Managed Agents).
+Versions checked against the npm registry on 2026-12-01.
 
 ## Rejected (for the first draft)
 
@@ -39,6 +50,12 @@ That is the whole list: 2 runtime dependencies, 6 dev dependencies.
 | `axios`, `ky`, `swr`, `@tanstack/react-query` | rejected | `fetch` + AbortController in ~40 lines. |
 | `lucide-react`, icon packs | rejected for now | Inline SVG for the few icons needed. |
 | Webfont packages | rejected | System font stack (`-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif`). |
+| `@netlify/functions` | rejected | Only adds types/helpers. v2 functions are plain `export default async (req, context) => Response` in JavaScript. |
+| `jsonwebtoken`, `cookie`, `bcrypt`, `iron-session` | rejected | Signed cookie and password check are ~40 lines with `node:crypto` (HMAC-SHA256, `timingSafeEqual`). |
+| `gray-matter`, `js-yaml`, `yaml` | rejected | The agent-file frontmatter is simple (`name`, `description`, `tools`, `skills` list); a ~30-line parser with a test. |
+| `react-markdown`, `marked`, `dompurify` | rejected for now | Agent replies render as plain text with code blocks. Rendering agent HTML is also an injection risk. |
+| `eventsource`, `@microsoft/fetch-event-source` | rejected | The browser's built-in `EventSource` works (same-origin cookie, `Last-Event-ID` reconnect). |
+| `ant` CLI / `claude-lock.json` | not used | Setup is a password-gated function instead (decision 0006). |
 | `shadcn` CLI, `reactbits` CLI, 21st.dev CLI | not usable | The build container cannot reach their endpoints; components are recreated by hand (see below). |
 
 ## Conditions for React Bits and 21st.dev components
