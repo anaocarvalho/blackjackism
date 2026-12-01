@@ -334,4 +334,44 @@ test.describe('accessibility (quick pass)', () => {
     await expect(status(page)).toHaveText('2 hands · Net $0');
     await expect(bankroll(page)).toHaveText('Play-money balance $1,000');
   });
+
+  // Style guide §4: "With reduced motion, keep the spans static."
+  test('BUG-1 aurora background is static under reduced motion', async ({ page }) => {
+    await open(page, { reducedMotion: true });
+    const names = await page.locator('.aurora span').evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).animationName),
+    );
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names) expect(n).toBe('none');
+  });
+
+  // MI-17 RM: "the pill shows without the rise".
+  test('BUG-2 delta pill does not rise under reduced motion', async ({ page }) => {
+    await open(page, { stack: ['10S', '10H', '2D', '7C', '6S', '5H'], reducedMotion: true });
+    await bet10(page);
+    await deal(page);
+    await ready(page);
+    await btn(page, 'Hit').click();
+    await ready(page, 'Stand');
+    await btn(page, 'Stand').click();
+    const pill = page.locator('.delta-pill');
+    await expect(pill).toHaveText('+$10');
+    const transforms = await pill.evaluate((el) =>
+      el.getAnimations().flatMap((a) => a.effect.getKeyframes().map((k) => k.transform).filter(Boolean)),
+    );
+    const moving = transforms.filter((t) => !/^(none|translateY\(0(px)?\))$/.test(t));
+    expect(moving, 'delta pill keyframes still move it').toEqual([]);
+  });
+});
+
+// Style guide §8.5: phone header fits a "$99,999.50" bankroll at 360px; Fast play leaves the header at <= 400px.
+test('BUG-3 header fits a $99,999.50 bankroll without horizontal scroll', async ({ page }) => {
+  await open(page, { bankroll: 99999.5 });
+  await expect(bankroll(page)).toHaveText('Play-money balance $99,999.50');
+  await noHorizontalScroll(page, 'header with $99,999.50');
+  const header = await page.locator('.app-header').evaluate((el) => [el.scrollWidth, el.clientWidth]);
+  expect(header[0], 'header content wider than header').toBeLessThanOrEqual(header[1]);
+  if (page.viewportSize().width <= 400) {
+    await expect(page.locator('.app-header').getByRole('switch', { name: 'Fast play' })).toBeHidden();
+  }
 });

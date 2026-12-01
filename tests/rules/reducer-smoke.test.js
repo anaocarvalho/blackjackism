@@ -54,3 +54,32 @@ describe('reducer rounds', () => {
     expect(s.bankroll).toBe(980);
   });
 });
+
+describe('reducer guards (rules review F2, F3)', () => {
+  const toDealerTurn = (dealer) =>
+    run([
+      { type: 'ADD_CHIP', amount: 10 },
+      { type: 'DEAL_START' },
+      { type: 'CARDS_DEALT', cards: [c('10S'), c(dealer[0]), c('8D'), c(dealer[1])] },
+      { type: 'STAND' },
+    ]);
+
+  it('DEALER_DRAW is ignored once the dealer must stand (S17)', () => {
+    const s = toDealerTurn(['10H', '7C']);
+    expect(s.phase).toBe('dealerTurn');
+    const after = gameReducer(s, { type: 'DEALER_DRAW', card: c('2S') });
+    expect(after).toBe(s);
+  });
+
+  it('SETTLE is ignored while the dealer must still hit', () => {
+    const s = toDealerTurn(['10H', '6C']);
+    expect(gameReducer(s, { type: 'SETTLE' })).toBe(s);
+    const drawn = gameReducer(s, { type: 'DEALER_DRAW', card: c('5S') });
+    expect(gameReducer(drawn, { type: 'SETTLE' }).phase).toBe('settled');
+  });
+
+  it('DEAL_START rejects a bet that is not a whole number of dollars', () => {
+    const s = run([{ type: 'ADD_CHIP', amount: 7.5 }]);
+    expect(gameReducer(s, { type: 'DEAL_START' })).toBe(s);
+  });
+});

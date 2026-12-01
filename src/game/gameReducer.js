@@ -6,9 +6,11 @@ import {
   canHit,
   canSplit,
   dealerPeeks,
+  dealerShouldHit,
   handTotal,
   isBlackjack,
   isBust,
+  isValidBet,
   outcome,
   payout,
 } from '../rules/index.js';
@@ -115,7 +117,7 @@ export function gameReducer(state, action) {
       return { ...state, bet: 0 };
 
     case 'DEAL_START': {
-      if (state.phase !== 'betting' || state.bet < MIN_BET || state.bet > state.bankroll) return state;
+      if (state.phase !== 'betting' || !isValidBet(state.bet, state.bankroll)) return state;
       return {
         ...state,
         phase: 'dealing',
@@ -217,11 +219,12 @@ export function gameReducer(state, action) {
     }
 
     case 'DEALER_DRAW':
-      if (state.phase !== 'dealerTurn') return state;
+      // S17 lives in the reducer too, so a stray dispatch can't make the dealer hit a 17 (rules review F2).
+      if (state.phase !== 'dealerTurn' || !dealerShouldHit(state.dealer.cards)) return state;
       return { ...state, dealer: { ...state.dealer, cards: [...state.dealer.cards, action.card] } };
 
     case 'SETTLE':
-      if (state.phase !== 'dealerTurn') return state;
+      if (state.phase !== 'dealerTurn' || dealerShouldHit(state.dealer.cards)) return state;
       return settle(state);
 
     case 'NEXT_ROUND': {

@@ -4,13 +4,19 @@ import { STATIC_IMG, nextCardId } from './deckClient.js';
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SUITS = ['S', 'H', 'D', 'C'];
 
-/** Uniform float in [0, 1) from crypto.getRandomValues (spec §7); Math.random only if crypto is missing. */
+let warnedNoCrypto = false;
+
+/** Uniform float in [0, 1) from crypto.getRandomValues (spec §7); Math.random (with a console warning, review F4) only if crypto is missing. */
 export function cryptoRng() {
   const c = globalThis.crypto;
   if (c?.getRandomValues) {
     const buf = new Uint32Array(1);
     c.getRandomValues(buf);
     return buf[0] / 2 ** 32;
+  }
+  if (!warnedNoCrypto) {
+    warnedNoCrypto = true;
+    console.warn('Blackjackism: crypto.getRandomValues is unavailable; shuffling with Math.random instead.');
   }
   return Math.random();
 }

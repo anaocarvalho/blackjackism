@@ -20,6 +20,10 @@ _Owned by Lumi (ui-designer)._ All are **free** and **recreated by hand** in `sr
 
 **Colours for Kai's components:** ClickSpark (IC-2) chip preset uses `var(--accent-hi)`, the blackjack preset uses `var(--blackjack)`. The active-hand ring (MI-9) and win/blackjack glows (MI-13/14) are static styles from the style guide; Kai animates only their `opacity`.
 **Decided by:** Lumi decided every look in this section. Toast placement (bottom centre), neutral lose/push banners, the out-of-chips panel instead of a banner, and all copy follow Kai's micro-interactions spec.
+**Compact layouts (style guide §8, 2026-12-01):** Lumi decided these, and **Kai needs to confirm** because they touch MI-21, MI-23 and the tab order:
+- At ≤ 400px wide, the VC-10 Fast play switch is hidden from the header and stays only in Help → Settings. This changes MI-23 ("switch in the header (also in help)") and the tab order on those phones to "? → chips…". Behaviour is unchanged.
+- In the Medium/Compact height tiers at ≥ 1025px wide, the MI-21 welcome card floats over the empty lower bet area instead of sitting in flow above the dock. Its copy, buttons, entrance and dismissal are unchanged.
+- In Medium/Compact, the out-of-chips panel's "Out of chips" title is visually hidden (kept for screen readers), because the status line shows the same words.
 
 ## Interaction components
 _Owned by Kai (ux-designer)._ All are **free** and **recreated by hand** (the build container can't

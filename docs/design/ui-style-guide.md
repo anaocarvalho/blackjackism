@@ -183,3 +183,183 @@ Tablet (640–1024): phone structure, desktop dock in flow, cards 80×112.
 - **Out of chips:** the dock shows the out-of-chips panel in place of the chips.
 - **Offline:** warning toast plus the offline shoe pill.
 - **Help open:** sheet plus backdrop. Blurred surfaces: table, dock, sheet = 3.
+
+## 8. Compact layouts (fit without scrolling, phone header)
+Same dark glass, same surfaces, same colours. Only sizes and spacing change. Everything below is paste-ready. **Put each block at the very end of its file**, after the existing tablet and phone rules: these blocks override earlier rules of the same specificity, so their order matters.
+
+### 8.1 Height tiers (desktop and tablet widths, 640px and up)
+The full layout is 971px (betting) to 996px (playing, worst case). Anything shorter scrolls. There are two short tiers:
+
+| Tier | Media query | Typical screens (viewport after ~80px of browser chrome) | Cards |
+|---|---|---|---|
+| Full (unchanged) | height > 1000px | 1920×1200, big monitors | 96×134 (80×112 at 640–1024 wide) |
+| **Medium** | `(min-width: 640px) and (max-height: 1000px)` | 1920×1080 (~950), MacBook Pro 14" (~880), MacBook Air 15" (~870) | **88×123**, overlap −53 (≥1025 wide); 80×112 at 640–1024 |
+| **Compact** | `(min-width: 640px) and (max-height: 860px)` | 1440×900 (~820), 1280×800 (~720), 1536×864 (~780), 1366×768 (~688) | **72×100**, overlap −44 |
+
+Compact is nested inside Medium: every Medium rule applies, then Compact overrides a few tokens. Phones (< 640px) are not affected. Phone landscape (e.g. 844×390) gets Compact and still scrolls, which is accepted.
+
+### 8.2 Tokens: add at the end of `src/styles/tokens.css`
+```css
+/* §8 Medium + Compact height tiers (Lumi). Order matters: keep after the width breakpoints. */
+@media (min-width: 640px) and (max-height: 1000px) {
+  :root {
+    --shell-pad-y: 12px; --stack-gap: 16px; --header-h: 60px;
+    --chip-size: 48px; --btn-h: 44px;
+    /* Zone heights follow the card height, so they stay correct in every tier */
+    --dealer-min-h: calc(var(--card-h) + 55px);   /* label 15 + gap 6 + card + gap 6 + badge 28 */
+    --player-min-h: calc(var(--card-h) + 122px);  /* label 15 + 6 + row pad 6 + hand chrome 95 (worst case: 5-chip stack) */
+  }
+}
+@media (min-width: 1025px) and (max-height: 1000px) {
+  :root { --card-w: 88px; --card-h: 123px; --card-overlap: -53px; }
+}
+@media (min-width: 640px) and (max-height: 860px) {
+  :root {
+    --card-w: 72px; --card-h: 100px; --card-overlap: -44px;
+    --shell-pad-y: 8px; --stack-gap: 10px; --header-h: 52px;
+  }
+}
+```
+Card aspect stays at 0.72 (the API image is 0.7197). The 28px visible strip at 72px still shows the full rank and suit index. `--btn-h` 44 and `--chip-size` 48 still meet the 44×44 touch target, and the "$500" inlay already fits at 48px (§5).
+
+### 8.3 Rules (both tiers): add at the end of `src/styles/index.css`
+```css
+/* §8 Medium + Compact (Lumi) */
+@media (min-width: 640px) and (max-height: 1000px) {
+  .shell { padding-top: calc(env(safe-area-inset-top) + var(--shell-pad-y)); padding-bottom: calc(env(safe-area-inset-bottom) + var(--shell-pad-y)); }
+  .column { gap: var(--stack-gap); }
+  .app-header { height: var(--header-h); }
+
+  /* Table panel */
+  .table-panel { padding: 16px 24px; grid-template-rows: auto minmax(var(--dealer-min-h), auto) 52px minmax(var(--player-min-h), auto); }
+  .pm1 { margin: 0 0 4px; }
+  .zone { gap: 6px; }
+  .hand { gap: 6px; padding: 8px 10px; }
+  .hand-dealer { padding: 0; }            /* restate: .hand above would otherwise win */
+  .hands-row { gap: 16px; padding: 4px 4px 2px; }
+  .bet-spot { gap: 6px; }
+
+  /* Bet stack: 24px mini chips, 3px apart (max 5 = 36px tall) */
+  .bet-stack { min-height: 24px; }
+  .chip.mini { width: 24px; height: 24px; }
+  .stack { width: 24px; height: calc(24px + 3px * (var(--n, 1) - 1)); }
+  .stack .chip.mini { bottom: calc(3px * var(--i)); }
+
+  /* Result banner: one line, 44px tall, in a 52px slot */
+  .banner-slot { height: 52px; }
+  .banner { min-width: 0; padding: 8px 18px; gap: 12px; }
+  .banner-icon { width: 28px; height: 28px; font-size: 15px; }
+  .banner-text { flex-direction: row; align-items: baseline; gap: 10px; }
+  .banner-headline { font-size: var(--fs-lg); }
+
+  /* Dock: 120px tall when betting, 116px when playing */
+  .dock { padding: 12px 16px; gap: 8px; }
+  .status { min-height: 38px; }
+  .chip-tray { gap: 12px; }
+  .dock-row { gap: 12px; }
+  .action-row .btn { width: 112px; }
+
+  /* Out-of-chips: text left, button right. The status line already says "Out of chips", so the h2 is visually hidden (kept for screen readers). */
+  .out-of-chips { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; row-gap: 4px; align-items: center; text-align: left; }
+  .out-of-chips h2 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .out-of-chips p { grid-column: 1; margin: 0; max-width: none; font-size: var(--fs-sm); }
+  .out-of-chips > .btn-wrap { grid-column: 2; grid-row: 1 / span 2; }
+  .out-of-chips .btn { width: auto; margin-top: 0; }
+
+  /* Footer: both sentences on one line when they fit (they do at 1025px and wider) */
+  .app-footer { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 6px; padding: 6px 16px; }
+}
+
+/* §8 Desktop-width extras (1025px and wider) */
+@media (min-width: 1025px) and (max-height: 1000px) {
+  /* PM-1 line moves up beside the "Dealer" label (same 15px line, left-aligned), so it takes no row.
+     The absolute child leaves the grid flow, so the grid drops to 3 rows. */
+  .table-panel { grid-template-rows: minmax(var(--dealer-min-h), auto) 52px minmax(var(--player-min-h), auto); }
+  .pm1 { position: absolute; top: 16px; left: 24px; margin: 0; text-align: left; }
+
+  /* Welcome card floats over the empty lower part of the bet area instead of pushing the dock down */
+  .dock-wrap { position: relative; max-width: none; }
+  .dock { width: 100%; max-width: 640px; margin: 0 auto; }
+  .welcome {
+    position: absolute; z-index: 10; left: 24px; right: 24px; bottom: calc(100% + 20px);
+    padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center;
+  }
+  .welcome h2 { grid-column: 1; margin: 0 0 2px; font-size: var(--fs-md); }
+  .welcome p { grid-column: 1; margin: 0; font-size: var(--fs-sm); }
+  .welcome .row { grid-column: 2; grid-row: 1 / span 2; flex-wrap: nowrap; gap: 8px; }
+  .welcome .btn { padding: 0 12px; font-size: var(--fs-sm); }
+}
+```
+Notes for Riley:
+- No markup changes are needed for §8.1–8.3.
+- The welcome card keeps its MI-21 entrance (`transform`/`opacity`). It sits 20px above the dock-wrap's top edge, which is 10px inside the table's bottom edge. It is 70px tall, so it clears the empty card slots by 8px in both tiers. It is only visible before the first chip tap (MI-21 dismisses it), so it never covers a bet stack.
+- At 640–1024px wide the welcome card and the PM-1 line stay in normal flow. On a first visit, a short tablet screen may scroll about 90px. This is accepted.
+- The Medium/Compact `.action-row .btn` width (112px) is replaced by the existing phone grid below 640px, because the tiers start at 640px.
+
+### 8.4 Height budget (worst case: 5-chip stack, two-line status, out-of-chips dock)
+| Part | Compact (1280×800, 1366×768) | Medium (≥1025 wide) |
+|---|---|---|
+| Shell top padding | 8 | 12 |
+| Header | 52 | 60 |
+| Gap | 10 | 16 |
+| Table: border 2 + padding 32 | 34 | 34 |
+| Dealer row (card + 55) | 155 | 178 |
+| Banner slot | 52 | 52 |
+| Player row (card + 122) | 222 | 245 |
+| Gap | 10 | 16 |
+| Dock (betting 120 / playing 116 / out-of-chips 125) | 125 | 125 |
+| **Dock bottom edge** | **668** (fits 688 ✓) | **738** |
+| Gap + footer (1 line, 29) | 39 | 45 |
+| Shell bottom padding | 8 | 12 |
+| **Page total** | **715** (fits 720 ✓) | **795** (fits 861 ✓) |
+
+At 1366×768 (~688px viewport), the table and dock fit completely (20px to spare). The page scrolls by 27px only to show the last 19px of the footer (it is still in the page, not a game control). At 1280×800 everything fits, footer included. Typical rounds (one chip, single-line status) are 5–10px shorter.
+The table height doesn't change between betting and playing, because the player row is reserved at its worst case. The Deal button and the Hit button therefore sit at the same y position.
+
+### 8.5 Phone header at 400px and narrower
+Problem: at 360px the header has 310px inside it. Wordmark 118 + "?" 36 + switch 48 + shoe 50 + "$99,999.50" pill 110 + gaps comes to about 370px.
+Fix: the Fast play switch leaves the header (it is already in the help sheet's Settings), and the wordmark and bankroll drop to 15px.
+
+| Item at ≤ 400px | Width at worst case | Spec |
+|---|---|---|
+| Wordmark "Blackjackism" | 104 | `700 var(--fs-base)` (15px), letter-spacing −0.01em. The ellipsis stays as a safety net for widths under 360px. |
+| Gap | 4 | (existing) |
+| Help "?" | 36 layout / 44 hit | 36px disc. The button is 44px wide with −4px side margins (this also fixes the 40px hit width on all phones). |
+| Gap | 2 | (existing) |
+| Shoe pill | 50 (offline) / 38 | Number + offline dot, no icon (existing). While shuffling: the icon only, no text (see markup). |
+| Gap | 2 | (existing) |
+| Bankroll pill "$99,999.50" | 102 | `700 var(--fs-base)` tabular, `padding: 0 8px`, height 36 (existing) |
+| Fast play switch | 0 | Hidden in the header. It stays in Help → Settings. |
+| **Total** | **300** | Fits **310** at 360px (10px spare); 340 at 390px; 350 at 400px |
+
+```css
+/* §8.5 Phone header (Lumi). Paste at the end of index.css. */
+@media (max-width: 639px) {
+  .help-btn { width: 44px; margin: 0 -4px; }   /* replaces width: 40px; margin: 0 -2px */
+}
+@media (max-width: 400px) {
+  .app-header .switch { display: none; }
+  .wordmark { font-size: var(--fs-base); }
+  .bank-pill { padding: 0 8px; }
+  .bank-amount { font-size: var(--fs-base); }
+  .shoe-pill.is-shuffling svg { display: block; }
+  .shoe-pill .shoe-shuffling { display: none; }
+}
+```
+**Markup change (Header.jsx `ShoePill`):** add the class `is-shuffling` to the pill while shuffling, and the class `shoe-shuffling` to the "Shuffling…" span. "Shuffling…" is about 84px wide and would overflow at 360px. The pill already carries the full text in `aria-label`, and the dock status line says "Shuffling the shoe…" (MI-24), so nothing is lost.
+The delta pill (+$25) stays absolutely positioned under the bankroll, so it doesn't affect the width.
+Hierarchy check: the wordmark and the bankroll are both 15px/700. The bankroll still reads as the key number because it sits in its own pill with tabular figures.
+
+### 8.6 Contrast and budget re-check
+No surface or fill changes, so the §3 ratios still apply. The new text-on-glass combinations:
+| Text | Surface | Ratio | AA |
+|---|---|---|---|
+| PM-1 line, 12px primary | `.glass` table | 6.2:1 | ✓ 4.5 |
+| Banner amount, 17px primary (now inline) | `.glass-overlay` | 9.3:1 | ✓ |
+| Welcome body, 13px secondary | `.glass-strong` over `.glass` (stacked dark fills only darken) | ≥ 5.2:1 | ✓ |
+| Out-of-chips body, 13px secondary | `.glass-strong` | 5.2:1 | ✓ |
+| Welcome/Reset buttons, 13–15px | primary button / ghost on `.glass-strong` | 8.8:1 / 7.1:1 | ✓ |
+| Bankroll, 15px primary (≤ 400px) | `.glass-inset` on `.glass-lite` | ≥ 8.3:1 | ✓ |
+| Footer, 12px secondary | `.glass-lite` | 5.9:1 | ✓ |
+
+Blur budget: unchanged. At most 4 blurred surfaces: table, dock, plus at most two of welcome card, banner and toast. The welcome card and the banner never show at the same time. The welcome card was already a blurred surface. Nothing new animates, and no blur or shadow animates.

@@ -3,18 +3,43 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from './ui/cn.js';
 import { cardName } from '../game/format.js';
+import { USE_API_CARD_IMAGES } from '../game/constants.js';
 
 const SUIT_GLYPH = { S: '♠', H: '♥', D: '♦', C: '♣' };
+const COURT = new Set(['J', 'Q', 'K', 'A']);
 
+/** Corner index: rank over suit. Sized so it fits inside the visible strip of an overlapped card. */
+function CornerIndex({ rank, glyph, flipped = false }) {
+  return (
+    <span className={cn('face-index', flipped && 'is-flipped')}>
+      <span className="face-rank">{rank}</span>
+      <span className="face-pip">{glyph}</span>
+    </span>
+  );
+}
+
+/**
+ * Our own card face (Ace's legibility ruling): white face, large corner indices (top-left and,
+ * rotated 180deg, bottom-right), and a large centre suit glyph, or the J/Q/K/A letter over its suit.
+ * Decorative: the accessible name lives on the labelled `.card` wrapper.
+ */
 export function DrawnFace({ card }) {
   const red = card.suit === 'H' || card.suit === 'D';
+  const glyph = SUIT_GLYPH[card.suit];
   return (
     <div className={cn('drawn-face', red && 'is-red')} aria-hidden="true">
-      <span className="drawn-rank">
-        {card.rank}
-        <small>{SUIT_GLYPH[card.suit]}</small>
+      <CornerIndex rank={card.rank} glyph={glyph} />
+      <span className={cn('face-centre', COURT.has(card.rank) && 'is-court')}>
+        {COURT.has(card.rank) ? (
+          <>
+            <span className="face-centre-letter">{card.rank}</span>
+            <span className="face-centre-pip">{glyph}</span>
+          </>
+        ) : (
+          <span className="face-centre-pip">{glyph}</span>
+        )}
       </span>
-      <span className="drawn-suit">{SUIT_GLYPH[card.suit]}</span>
+      <CornerIndex rank={card.rank} glyph={glyph} flipped />
     </div>
   );
 }
@@ -29,7 +54,8 @@ export function CardBack() {
 
 export function Card({ card, faceDown = false, animate = false, peeking = false }) {
   const [dealIn, setDealIn] = useState(animate);
-  const [failed, setFailed] = useState(!card.image);
+  // The API image path stays behind USE_API_CARD_IMAGES (off by default); a failed image falls back too.
+  const [failed, setFailed] = useState(!USE_API_CARD_IMAGES || !card.image);
   const [pop, setPop] = useState(false);
   const wasDown = useRef(faceDown);
 

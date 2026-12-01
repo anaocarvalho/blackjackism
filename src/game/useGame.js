@@ -114,11 +114,12 @@ export function useGame({ motion = DEFAULT_MOTION, announce = () => {} } = {}) {
     });
   }, []);
 
-  // Persist after a round settles and after reset only (never mid-round).
-  const prevPhase = useRef(state.phase);
+  // Persist the bankroll whenever it changes outside 'loading' (decision 0005, rules review F1).
+  // Stakes leave the bankroll at DEAL_START, DOUBLE and SPLIT, so they are saved at once: a round
+  // left mid-way by a reload is forfeited. Never save while loading, or the default $1,000 would
+  // overwrite the saved bankroll before READY loads it.
   useEffect(() => {
-    if (state.phase === 'settled' && prevPhase.current !== 'settled') saveBankroll(state.bankroll);
-    prevPhase.current = state.phase;
+    if (state.phase !== 'loading') saveBankroll(state.bankroll);
   }, [state.phase, state.bankroll]);
 
   const offlineShownMemory = useRef(false);

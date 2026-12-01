@@ -35,8 +35,8 @@
   --chip-5: #ef4444; --chip-25: #22c55e; --chip-100: #111827; --chip-500: #8b5cf6;
   --chip-stripe: #f8fafc; --chip-inlay: #f8fafc; --chip-ink: #111827;
   /* Cards */
-  --card-face: #ffffff; --card-edge: rgba(0,0,0,0.12);
-  --card-back-1: #0f766e; --card-back-2: #0b3d2e; --card-w: 96px; --card-h: 134px; --card-overlap: -58px;
+  --card-face: #ffffff; --card-edge: rgba(0,0,0,0.28);
+  --card-back-1: #0f766e; --card-back-2: #0b3d2e; --card-w: 112px; --card-h: 157px; --card-overlap: -40px;
   /* Type */
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
   --fs-xs: 12px; --fs-sm: 13px; --fs-base: 15px; --fs-md: 17px; --fs-lg: 22px; --fs-xl: 28px;
@@ -44,8 +44,8 @@
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
   --chip-size: 56px; --btn-h: 52px; --gutter: 32px;
 }
-@media (max-width: 1024px) { :root { --card-w: 80px; --card-h: 112px; --card-overlap: -48px; --gutter: 24px; } }
-@media (max-width: 639px)  { :root { --card-w: 64px; --card-h: 90px; --card-overlap: -38px; --chip-size: 48px; --gutter: 16px; } }
+@media (max-width: 1024px) { :root { --card-w: 96px; --card-h: 134px; --card-overlap: -36px; --gutter: 24px; } }
+@media (max-width: 639px)  { :root { --card-w: 72px; --card-h: 101px; --card-overlap: -30px; --chip-size: 48px; --gutter: 16px; } }
 
 /* Tokens exposed to Tailwind utilities (Tailwind v4 @theme, decision 0001). */
 @theme inline {
