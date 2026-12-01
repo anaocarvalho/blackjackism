@@ -1,0 +1,45 @@
+# Netlify configuration for Blackjackism (play-money blackjack PoC).
+# Owner: Nova (netlify-expert). No tokens or secrets belong in this file.
+# Docs: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app fallback. Netlify serves real files first (this rule is not
+# forced), so /assets/* and other static files are unaffected.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Security headers for every page.
+# - connect-src: the browser calls https://deckofcardsapi.com/api/deck/...
+#   If the CORS/proxy fallback is used (see docs/deploy.md), calls go to
+#   /api/deck on this site instead and the external host can be removed here.
+# - img-src: card faces and back come from https://deckofcardsapi.com/static/img/
+# - style-src 'unsafe-inline': animation libraries may set inline styles.
+# - Fonts are system fonts, so no external font hosts are allowed.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://deckofcardsapi.com; connect-src 'self' https://deckofcardsapi.com; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Vite puts content-hashed files in /assets, so they can be cached forever.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# index.html must always be revalidated so new deploys show up immediately.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
