@@ -4,8 +4,8 @@
 dispatches work to the specialists in the right order, checks their output,
 and reports back.
 
-**Runs as:** the **main session** (not a sub-agent), because sub-agents can't
-call other sub-agents.
+**Runs as:** the **main session** (not a sub-agent), so you talk to it directly and
+it is the only agent that dispatches the others.
 
 ## Responsibilities
 - Break each request into ordered tasks with a clear "done when" for each.

@@ -4,9 +4,8 @@ Ten agents for building and shipping a simple blackjack proof of concept on
 **Netlify**, using the [Deck of Cards API](../deck-of-cards-api.md) and the
 [blackjack rules research](../blackjack-rules.md).
 
-> Status: **documentation only.** None of these agents or skills are built yet.
-> Each agent's file is written to be turned directly into an agent definition,
-> and each listed skill into a skill file.
+> Status: **built.** These spec files are the source; the working agents are in
+> `.claude/agents/` and the skills in `.claude/skills/`. See "Built agents" below.
 
 ## The team
 
@@ -60,15 +59,45 @@ Ten agents for building and shipping a simple blackjack proof of concept on
 8. **Netlify expert** ships a preview link; after your approval, production.
 9. **Orchestrator** reports back with the link and any open decisions.
 
-## Important constraint: who can call whom
+## Who can call whom
 
-In Claude Code, **sub-agents cannot call other sub-agents**. So:
+Current Claude Code lets sub-agents spawn their own sub-agents (up to three
+levels by default). This team deliberately doesn't use that:
 
-- The **Orchestrator must be the main session** you talk to (not a sub-agent).
-  It is the only one that dispatches work.
-- Agents 2–10 are sub-agents. They hand results **back to the Orchestrator**,
-  which passes them on. Arrows between specialists in the diagram mean
-  "output feeds into", routed through the Orchestrator.
+- **Ace (orchestrator) runs as the main session** (`.claude/settings.json` →
+  `"agent": "orchestrator"`) and is the only agent allowed to dispatch others
+  (`tools: Agent(...)` allowlist of the nine specialists).
+- **Specialists have `disallowedTools: Agent`**, so all work routes through Ace.
+  Arrows between specialists in the diagram mean "output feeds into", routed by Ace.
+
+## Built agents
+
+**Status: built.** Agent files are in `.claude/agents/`, skills in
+`.claude/skills/<name>/SKILL.md` (65 skills, each preloaded into its owning agent),
+knowledge folders in `knowledge/<agent-id>/`.
+
+| Persona | Agent id | Personality in a line | Colour |
+|---|---|---|---|
+| **Ace** | `orchestrator` | Calm, friendly casino floor manager; decisive, protects your time | yellow |
+| **Mason** | `meta-agent` | Master craftsperson who builds tools for other craftspeople | purple |
+| **Sloane** | `product-strategist` | Upbeat startup product lead; "Love it. Not for version 1." | blue |
+| **Dex** | `blackjack-expert` | Veteran dealer turned probability nerd; exact, dry humour | green |
+| **Theo** | `solution-architect` | Calm minimalist; "What's the simplest thing that works?" | cyan |
+| **Lumi** | `ui-designer` | Obsessed with light, material and restraint | pink |
+| **Kai** | `ux-designer` | The player's advocate; loves tiny details | orange |
+| **Riley** | `frontend-developer` | Practical craftsperson developer; honest about trade-offs | red |
+| **Quinn** | `qa-engineer` | Friendly sceptic; nothing works until it's seen working | blue |
+| **Nova** | `netlify-expert` | Calm launch controller; checklists before every launch | cyan |
+
+### Talking to them
+- Start Claude Code in this repo: you're talking to **Ace**.
+- Ask for anyone by name: "Ask Lumi for three glass colour directions",
+  "Have Dex explain soft 17". Ace delegates and relays the answer.
+- Or address one directly with an @-mention: `@agent-ui-designer ...`.
+- Teach any agent by adding files to `knowledge/<agent-id>/`.
+- Each agent also builds its own memory in `.claude/agent-memory/<agent-id>/`.
+- To run a session without Ace, remove the `"agent"` line from `.claude/settings.json`,
+  or start one specialist as the main session with `claude --agent <agent-id>`.
 
 ## Stack decision (changed by the UI/UX agents)
 
