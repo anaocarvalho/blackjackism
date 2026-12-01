@@ -430,9 +430,12 @@
   .dock-row.betting .bet-readout { text-align: left; }
   .dock-row.betting .bet-buttons { display: flex; gap: 8px; }
   .action-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .action-row .btn { width: auto; padding: 0 6px; gap: 6px; }
+  .action-row .btn-wrap { display: flex; min-width: 0; }
+  .action-row .btn { width: 100%; min-width: 0; padding: 0 4px; gap: 5px; }
+  .action-row .keycap { display: none; }
   .result-row .chip-tray { width: 100%; justify-content: center; gap: 12px; }
-  .result-row .btn { flex: 1; }
+  .result-row > .btn-wrap { flex: 1; }
+  .result-row > .btn-wrap > .btn { width: 100%; }
   .welcome { padding: 16px; }
   .welcome p { margin-bottom: 10px; }
   .sheet { top: auto; left: 0; width: 100vw; max-height: 85dvh; border-radius: 20px 20px 0 0; animation-name: bj-sheet-up; }
